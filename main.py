@@ -20,7 +20,7 @@ from sklearn.metric import (
 
 
 # Data Input / Loading / Cleaning
-file path = "" # Change based on own file path (copy + paste)
+file path = "chemical_compounds.csv" # Change based on own file path (copy + paste)
 df = pd.read_csv(file_path)
 
 print(f"Loaded dataset: {df.shape[0]} compunds, {df.shape[1]} columns.")
@@ -42,7 +42,30 @@ x = x.apply(pd.to_numeric, errors="coerce") #turn text-formatted nums into math-
 
 
 # Data Processing
+# Split data into training and testing sets
+xTrain, xTest, yTrain, yTest = train_test_split(
+    x, y, test_size=0.2, random_state=42, stratify=y
+)
 
+# Handle missing values
+imputer = SimpleImputer(strategy="median")
+xTrain = imputer.fit_transform(xTrain)
+xTest = imputer.transform(xTest)
+
+# Standardize the data
+scaler = StandardScaler()
+xTrain = scaler.fit_transform(xTrain)
+xTest = scaler.transform(xTest)
+
+# Reduce dimensionality
+svd = TruncatedSVD(n_components=50, random_state=42)
+xTrain = svd.fit_transform(xTrain)
+xTest = svd.transform(xTest)
+
+# Display processed data information
+print("Training data shape:", xTrain.shape)
+print("Testing data shape:", xTest.shape)
+print("Explained variance:", svd.explained_variance_ratio_.sum())
 
 # Model Training
 
