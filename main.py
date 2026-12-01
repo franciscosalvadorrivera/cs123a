@@ -68,7 +68,29 @@ print("Testing data shape:", xTest.shape)
 print("Explained variance:", svd.explained_variance_ratio_.sum())
 
 # Model Training
+# Model Eval.
 
+# Make predictions on the testing data
+yPred = bestModel.predict(xTest)
+
+# Calculate evaluation metrics
+accuracy = accuracy_score(yTest, yPred)
+precision = precision_score(yTest, yPred, zero_division=0)
+recall = recall_score(yTest, yPred, zero_division=0)
+
+# Display evaluation results
+print("\nModel Evaluation Results:")
+print(f"Accuracy: {accuracy:.4f}")
+print(f"Precision: {precision:.4f}")
+print(f"Recall: {recall:.4f}")
+
+# Display classification report
+print("\nClassification Report:")
+print(classification_report(yTest, yPred, zero_division=0))
+
+# Display confusion matrix
+print("\nConfusion Matrix:")
+print(confusion_matrix(yTest, yPred))
 # Model Eval.
 
 
