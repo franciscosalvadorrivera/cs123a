@@ -51,8 +51,8 @@ x = x.apply(pd.to_numeric, errors="coerce") #turn text-formatted nums into math-
 
 # Split data into training and testing sets
 # (Updated so it keeps track of var  compoundID as well --> ensures assignment stays)
-xTrain, xTest, yTrain, yTest = train_test_split(
-    x, y, compoundID,  test_size=0.2, random_state=42, stratify=y 
+xTrain, xTest, yTrain, yTest, cidTrain, cidTest = train_test_split(
+    x, y, compoundID, test_size=0.2, random_state=42, stratify=y
 )
 
 # Handle missing values;
@@ -79,11 +79,10 @@ print("Explained variance:", svd.explained_variance_ratio_.sum())
 # Model Training
 #=====================================
 
-svc = SVC(probability = True, randomState = 42) #svc created
-
+svc = SVC(probability=True, random_state=42)
 #maps hyperparameter names to list of values (used later for BRAF-V600E molecules)
 paramGrid = {
-        "C": [0, 1, 10, 100],
+        "C": [0.1, 1, 10, 100],
         "kernel": ["linear" , "rbf"],
         "gamma": ["scale", "auto"],
         }
@@ -99,8 +98,7 @@ gridSearch.fit(xTrain, yTrain)
 
 bestModel = gridSearch.best_estimator_
 
-print ("Best SVC Parameters: ", gridSearch.best_paramas_)
-
+print("Best SVC Parameters: ", gridSearch.best_params_)
 #===============================
 # Model Eval.
 #===============================
@@ -130,5 +128,47 @@ print(confusion_matrix(yTest, yPred))
 
 
 #========================
-#Screening
+# Screening
 #========================
+
+# Get prediction probabilities for each compound
+positiveIndex = list(bestModel.classes_).index(1)
+yProb = bestModel.predict_proba(xTest)[:, positiveIndex]
+
+# Create a dataframe for screening results
+screeningResults = pd.DataFrame({
+    "CID": cidTest.to_numpy(),
+    "Actual_Class": yTest.to_numpy(),
+    "Predicted_Class": yPred,
+    "Probability": yProb
+})
+
+# Select compounds predicted as potential inhibitors
+potentialInhibitors = screeningResults[
+    screeningResults["Predicted_Class"] == 1
+].copy()
+
+# Sort compounds by prediction probability
+potentialInhibitors = potentialInhibitors.sort_values(
+    by="Probability", ascending=False
+)
+
+# Add PubChem links for further research
+potentialInhibitors["PubChem_URL"] = (
+    "https://pubchem.ncbi.nlm.nih.gov/compound/"
+    + potentialInhibitors["CID"].astype(str)
+)
+
+# Display screening results
+print("\nScreening Results:")
+print("Total compounds screened:", len(screeningResults))
+print("Potential inhibitors:", len(potentialInhibitors))
+
+print("\nTop 10 Potential Inhibitors:")
+print(potentialInhibitors.head(10).to_string(index=False))
+
+# Save screening results
+screeningResults.to_csv("screening_results.csv", index=False)
+potentialInhibitors.to_csv("potential_inhibitors.csv", index=False)
+
+print("\nScreening results saved successfully.")
