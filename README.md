@@ -13,6 +13,8 @@
    |-- README.txt
 
    Note: Incase CSV file has a different name or incase of any future errors after step 3, please refer to line 28 within main.py to adjust CSV file name if needed.
+
+   Note 2: The inclusion or exclusion of both potential_inhibitors.csv & screening_results.csv does not impact the execution of main.py, hence why it is not included within the project directory. 
    
 3. Software & Python Req's
    A. Python 3.9 or higher
